@@ -8,10 +8,10 @@
 
 ## Quick start
 
-Python 3.10+; clone or download this repository.
+Python 3.10+; clone or download the [v0.2.0 source release](https://github.com/deepakprashadshukla/uk-heating-cost-sensitivity/releases/tag/v0.2.0). Both Python 3.10 and 3.13 CI checks passed.
 
 ```bash
-git clone https://github.com/deepakprashadshukla/uk-heating-cost-sensitivity.git
+git clone --branch v0.2.0 https://github.com/deepakprashadshukla/uk-heating-cost-sensitivity.git
 cd uk-heating-cost-sensitivity
 python heating_cost.py --heat-kwh 10000 --electric-pence 26.32 --gas-pence 7.97 --cop 3.2 --boiler-efficiency 0.9 --zone-fraction 0.78
 python -m unittest discover -v
