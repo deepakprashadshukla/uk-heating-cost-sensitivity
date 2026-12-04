@@ -1,18 +1,60 @@
 # UK heating cost sensitivity calculator
 
-A dependency-free Python model for comparing annual **useful heat demand** under different tariffs, heat-pump performance and occupied-zone assumptions. It is for early budgeting, not equipment sizing or a quote.
+[![Tests](https://github.com/deepakprashadshukla/uk-heating-cost-sensitivity/actions/workflows/tests.yml/badge.svg)](https://github.com/deepakprashadshukla/uk-heating-cost-sensitivity/actions/workflows/tests.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Run
-```sh
-python3 heating_cost.py --heat-kwh 10000 --electric-pence 26.32 --gas-pence 7.97 --cop 3.2 --boiler-efficiency 0.9 --zone-fraction 0.78
-python3 -m unittest -v
+**Compare useful heat demand and energy tariffs with transparent assumptions.** A dependency-free Python model for early-stage budgeting, reproducible scenarios and sensitivity analysis. No API key, account or live tariff claims.
+
+[Quick start](#quick-start) · [Model](#model-and-assumptions) · [Machine-readable results](#machine-readable-results) · [Interactive companion](https://infraredheatinginstallers.co.uk/tools/running-cost-calculator)
+
+## Quick start
+
+Python 3.10+; clone or download this repository.
+
+```bash
+git clone https://github.com/deepakprashadshukla/uk-heating-cost-sensitivity.git
+cd uk-heating-cost-sensitivity
+python heating_cost.py --heat-kwh 10000 --electric-pence 26.32 --gas-pence 7.97 --cop 3.2 --boiler-efficiency 0.9 --zone-fraction 0.78
+python -m unittest discover -v
 ```
 
-Set prices from your own bill (both on the same VAT basis). The example rates are illustrative, not a live tariff feed. A direct electric system and infrared panels consume the same electricity at equal useful heat output. The zone fraction applies only to a separate reduced-demand scenario. It must be justified by occupancy and comfort requirements, not an assumed efficiency gain.
+Illustrative output for the supplied assumptions:
 
-For 10,000 kWh useful heat and the example rates: direct electric £2,632; heat pump £822.50; gas £885.56; zoned direct electric £2,052.96. Standing charges, maintenance, installation, distribution losses and peak electrical demand are not modelled. A real project requires a building heat-loss assessment and electrical survey.
+| Scenario | Annual cost |
+| --- | ---: |
+| Direct electric, same useful heat demand | £2,632.00 |
+| Heat pump, COP 3.2 | £822.50 |
+| Gas, 90% efficiency | £885.56 |
+| Zoned direct electric, 78% useful heat demand | £2,052.96 |
 
-### Interactive companion
-Our heating information project's [running-cost calculator](https://infraredheatinginstallers.co.uk/tools/running-cost-calculator) provides a room-size and climate-based illustration. For commercial sites see its [warehouse heating guide](https://infraredheatinginstallers.co.uk/warehouse-heating). For current domestic tariff information, consult [Ofgem](https://www.ofgem.gov.uk/energy-price-cap).
+These are arithmetic examples, not current tariffs or comparative installation quotes.
 
-Disclosure: this is an original open-source example published by the team maintaining the companion website; the model is not an independent assessment or an installer recommendation. MIT licence for the original code.
+## Model and assumptions
+
+Let H be annual useful heat demand (kWh), E and G electricity/gas unit prices (GBP/kWh), C heat pump COP, η boiler efficiency, and Z the fraction of useful heat needed in a reduced-demand occupied-zone scenario.
+
+- Direct electric: H × E.
+- Heat pump: H × E / C.
+- Gas: H × G / η.
+- Zoned direct electric: H × Z × E.
+
+At equal useful heat demand, direct electric heaters and infrared panels have the same modelled consumption. Zoning reduces the heat demand in this separate scenario; it is not an assumed conversion-efficiency gain. Validate the zone fraction against real occupancy, comfort and heat-loss requirements. Use bills on the same VAT basis.
+
+## Machine-readable results
+
+Add `--json` for the inputs, assumptions, annual costs, break-even thresholds and optional COP sensitivity values. For example:
+
+```bash
+python heating_cost.py --heat-kwh 10000 --electric-pence 26.32 --gas-pence 7.97 --compare-cop 2 --compare-cop 3 --compare-cop 4 --json
+```
+
+The equal-demand heat-pump/gas break-even COP is E × η / G when G > 0. The break-even reduced-demand fraction for direct electric versus a heat pump is 1/C when E > 0. Undefined thresholds are represented as JSON null. These are mathematical break-even points only, not purchase recommendations.
+
+## Limits
+
+Standing charges, maintenance, installation, distribution losses and peak electrical demand are excluded. COP varies with operating conditions. This model does not size equipment or determine actual building heat loss; a real project needs a suitable survey. For current domestic tariff information, consult [Ofgem](https://www.ofgem.gov.uk/energy-price-cap) or your own bill.
+
+## About and contributions
+
+The [interactive running-cost calculator](https://infraredheatinginstallers.co.uk/tools/running-cost-calculator) is a room-size and climate-based illustration from the same heating information project. For commercial sites see its [warehouse heating guide](https://infraredheatinginstallers.co.uk/warehouse-heating). This is an affiliated open-source example, not an independent installer assessment.
+
+Maintained in [Deepak Prashad Shukla's public portfolio](https://github.com/deepakprashadshukla). MIT licensed. Please report reproducible numerical or assumption errors through [GitHub Issues](https://github.com/deepakprashadshukla/uk-heating-cost-sensitivity/issues).
