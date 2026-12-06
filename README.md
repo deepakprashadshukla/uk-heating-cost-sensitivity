@@ -49,6 +49,29 @@ python heating_cost.py --heat-kwh 10000 --electric-pence 26.32 --gas-pence 7.97 
 
 The equal-demand heat-pump/gas break-even COP is E × η / G when G > 0. The break-even reduced-demand fraction for direct electric versus a heat pump is 1/C when E > 0. Undefined thresholds are represented as JSON null. These are mathematical break-even points only, not purchase recommendations.
 
+### Worked break-even and COP sensitivity
+
+Use the same illustrative demand and tariffs from the quick start, and vary only the heat-pump COP. This is a useful first sensitivity check for a developer building an energy-budget model; it does not fetch current tariff prices.
+
+```bash
+python heating_cost.py --heat-kwh 10000 --electric-pence 26.32 --gas-pence 7.97 --cop 3.2 --boiler-efficiency 0.9 --zone-fraction 0.78 --compare-cop 2 --compare-cop 3 --compare-cop 4 --json > scenario.json
+```
+
+The `cop_sensitivity` array in the saved JSON contains these annual energy-only costs (rounded for display):
+
+| Heat-pump COP | Annual cost | Difference from gas at 90% efficiency (£885.56/year) |
+| ---: | ---: | ---: |
+| 2 | £1,316.00 | £430.44 more |
+| 3 | £877.33 | £8.22 less |
+| 4 | £658.00 | £227.56 less |
+
+The same JSON has a `break_even` object:
+
+- `heat_pump_cop_vs_gas` ≈ **2.9721**. With these positive tariffs, the heat pump has a lower modelled energy cost than gas above this COP and a higher cost below it, for the same useful heat demand. A COP of 3 is very close to the break-even point; a small tariff or efficiency change could reverse the result.
+- `zoned_direct_electric_demand_fraction_vs_heat_pump` = **0.3125** for the selected COP of 3.2. The zoned scenario would need to deliver just 31.25% of the original useful heat (a 68.75% reduction) to match the equal-demand heat pump's energy cost. This is not a prediction that such a reduction is achievable at the required comfort level. The threshold is based on `--cop 3.2`, not each entry in the COP sweep.
+
+To adapt this example, enter useful heat delivered, not the total metered fuel input. For example, 10,000 kWh of gas input at a modelled efficiency of 90% corresponds to 9,000 kWh of useful heat; separate hot water and other gas uses if comparing space heating alone. Use a representative seasonal COP for annual analysis rather than a single best-case rating. Keep the demand, tariff basis and comfort requirements comparable. The model excludes fixed charges, capital costs and other costs listed below. A JSON `null` threshold is undefined, not a zero-cost recommendation.
+
 ## Limits
 
 Standing charges, maintenance, installation, distribution losses and peak electrical demand are excluded. COP varies with operating conditions. This model does not size equipment or determine actual building heat loss; a real project needs a suitable survey. For current domestic tariff information, consult [Ofgem](https://www.ofgem.gov.uk/energy-price-cap) or your own bill.
